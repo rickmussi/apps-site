@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excluir conta — Gestão de Rateio</title>
+<style>
+body{margin:0;background:#F8FAFC;color:#0F172A;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px} h1{font-size:28px;margin:8px 0 4px}
+h2{font-size:19px;margin:28px 0 8px;color:#1F6F5C} p,li{color:#475569} strong{color:#0F172A}
+.cartao{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:12px 18px;margin-top:16px}
+input{font:inherit;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;width:100%;max-width:320px;box-sizing:border-box}
+button{font:inherit;padding:10px 16px;border:0;border-radius:10px;background:#1F6F5C;color:#fff;cursor:pointer;margin-top:8px}
+button.perigo{background:#B91C1C} button:disabled{opacity:.5} .oculto{display:none} #msg{font-weight:600}
+</style></head><body><main>
+<h1>Excluir sua conta</h1>
+<p>Gestão de Rateio · app de grupos e rateio de despesas</p>
+
+<div class="cartao">
+<p><strong>O que é apagado:</strong> o seu login (e-mail) e todos os grupos em que só você tem conta, com as compras,
+rateios, comprovantes (arquivos) e fechamentos desses grupos.</p>
+<p><strong>O que fica:</strong> nos grupos compartilhados com outras pessoas, o seu cadastro é desvinculado
+(e-mail e telefone apagados), mas o seu nome continua no histórico de lançamentos do grupo, porque esses registros
+pertencem ao grupo. Se você era a única pessoa admin, outra pessoa com conta passa a ser admin.
+Nada é guardado depois da exclusão; não há cópia ou prazo extra de retenção.</p>
+</div>
+
+<h2>Opção 1 — Pelo app</h2>
+<p>Entre no app, na tela <strong>Seus grupos</strong>, vá até <strong>Minha conta</strong>, digite EXCLUIR e toque em
+<strong>Excluir minha conta</strong>.</p>
+
+<h2>Opção 2 — Por esta página</h2>
+<p>Confirme o seu e-mail com o código que enviamos e exclua a conta aqui mesmo.</p>
+<div class="cartao">
+  <div id="passo1">
+    <input id="email" type="email" placeholder="seu@email.com" autocomplete="email">
+    <br><button id="btnCodigo" type="button">Enviar código</button>
+  </div>
+  <div id="passo2" class="oculto">
+    <input id="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="Código de 6 números">
+    <br><button id="btnConfirmar" type="button">Confirmar código</button>
+  </div>
+  <div id="passo3" class="oculto">
+    <p>Conta: <strong id="quem"></strong></p>
+    <input id="confirma" placeholder="Digite EXCLUIR para confirmar" autocomplete="off">
+    <br><button id="btnExcluir" class="perigo" type="button">Excluir minha conta de vez</button>
+  </div>
+  <p id="msg"></p>
+</div>
+
+<h2>Opção 3 — Por e-mail</h2>
+<p>Se preferir, peça a exclusão para <strong>rickmussi@gmail.com</strong> com o assunto
+“Excluir conta — Gestão de Rateio”, a partir do mesmo e-mail usado no app. A exclusão é feita em até 30 dias
+e você recebe a confirmação por e-mail.</p>
+<p><a href="mailto:rickmussi@gmail.com?subject=Excluir%20conta%20%E2%80%94%20Gest%C3%A3o%20de%20Rateio">Abrir e-mail com o pedido</a></p>
+
+<p style="margin-top:32px"><a href="privacidade.html">Política de privacidade</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Mesmo projeto e chave pública (anon) do app. A exclusão usa as funções de sql/excluir-conta.sql.
+const sb = window.supabase.createClient("https://wrjheaggiawxoggvbzwo.supabase.co", "sb_publishable_8QUmFDxsKXNnvqvvl1A5pg_XH84X3Z_");
+const $ = (id) => document.getElementById(id);
+const msg = (t, erro) => { $("msg").textContent = t; $("msg").style.color = erro ? "#B91C1C" : "#1F6F5C"; };
+const mostrar = (n) => ["passo1", "passo2", "passo3"].forEach((id, i) => $(id).classList.toggle("oculto", i + 1 !== n));
+
+$("btnCodigo").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email) return msg("Digite o e-mail da sua conta.", true);
+  // shouldCreateUser: false — não cria conta nova para quem só quer excluir
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  if (error) return msg("Não foi possível enviar o código: " + error.message, true);
+  msg("Código enviado. Veja o seu e-mail.");
+  mostrar(2);
+};
+$("btnConfirmar").onclick = async () => {
+  const { data, error } = await sb.auth.verifyOtp({ email: $("email").value.trim(), token: $("codigo").value.trim(), type: "email" });
+  if (error) return msg("Código inválido ou expirado: " + error.message, true);
+  $("quem").textContent = data.user.email;
+  msg("");
+  mostrar(3);
+};
+$("btnExcluir").onclick = async () => {
+  if ($("confirma").value.trim().toUpperCase() !== "EXCLUIR") return msg("Digite EXCLUIR para confirmar.", true);
+  $("btnExcluir").disabled = true;
+  try {
+    const { data: grupos, error: eG } = await sb.rpc("excluir_conta_grupos");
+    if (eG) throw eG;
+    for (const gid of grupos || []) {
+      const { data: arquivos } = await sb.storage.from("comprovantes").list(gid, { limit: 1000 });
+      const caminhos = (arquivos || []).map((a) => gid + "/" + a.name);
+      if (caminhos.length) await sb.storage.from("comprovantes").remove(caminhos);
+    }
+    const { error } = await sb.rpc("excluir_conta");
+    if (error) throw error;
+    await sb.auth.signOut().catch(() => {});
+    $("passo3").classList.add("oculto");
+    msg("Sua conta foi excluída.");
+  } catch (e) {
+    $("btnExcluir").disabled = false;
+    msg("Não foi possível excluir: " + (e.message || e) + ". Use a opção por e-mail.", true);
+  }
+};
+</script>
+</body></html>

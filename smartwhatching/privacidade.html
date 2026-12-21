@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade — SmartWhatching</title>
+<style>
+body{margin:0;background:#F8FAFC;color:#0F172A;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 64px} h1{font-size:28px;margin:8px 0 4px}
+h2{font-size:19px;margin:28px 0 8px;color:#0F766E} p,li{color:#475569} strong{color:#0F172A}
+.cartao{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:4px 18px;margin-top:16px} .data{font-size:14px}
+</style></head><body><main>
+<h1>Política de Privacidade</h1>
+<p class="data">SmartWhatching · versão de 21/12/2026</p>
+<div class="cartao"><p><strong>Resumo:</strong> O SmartWhatching conecta o celular ao relógio V9 Max. Os dados de saúde ficam só no seu celular. O áudio e o texto das perguntas à IA são enviados apenas ao serviço de IA que você escolher, e só quando você usa a IA pelo relógio.</p></div>
+<h2>1. Responsável</h2>
+<p>O controlador dos dados, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018 — LGPD), é o desenvolvedor do app. Contato: <strong>rickmussi@gmail.com</strong>.</p>
+<h2>2. Dados e permissões</h2>
+<ul>
+    <li><strong>Bluetooth (BLUETOOTH_CONNECT):</strong> para conectar ao relógio, ler passos, frequência cardíaca, sono, bateria e demais medidas, e acertar a hora do relógio.</li>
+    <li><strong>Dados de saúde e atividade:</strong> passos, frequência cardíaca, sono, calorias, oxigenação, pressão e estresse vindos do relógio, e os registros manuais de peso, glicose e ciclo menstrual, ficam guardados apenas no celular (banco de dados local do app). Não são enviados a nenhum servidor.</li>
+    <li><strong>Microfone (RECORD_AUDIO, MODIFY_AUDIO_SETTINGS):</strong> só quando você aciona a IA no relógio: o app abre o áudio de chamada com o relógio e grava a sua pergunta. A última gravação fica salva na pasta do app no celular (ultima_pergunta.wav).</li>
+    <li><strong>Serviços de IA (opcional):</strong> ao usar a IA, o áudio da pergunta é enviado ao serviço de IA que você escolheu (por exemplo Google Gemini, OpenAI, Anthropic, Groq, DeepSeek ou OpenRouter), usando a chave de acesso que você mesmo cadastrou; o texto da pergunta pode ser enviado à IA escolhida e a resposta volta para o app. Esses dados são tratados por esse provedor conforme a política de privacidade dele. As chaves de acesso ficam guardadas só no celular. Sem chave cadastrada, nada é enviado.</li>
+    <li><strong>Reconhecimento de voz do Android:</strong> se o áudio do relógio não estiver disponível, o app pode usar o reconhecimento de voz do próprio Android (serviço do sistema do seu aparelho).</li>
+    <li><strong>Serviço em primeiro plano e notificações (FOREGROUND_SERVICE, POST_NOTIFICATIONS):</strong> mantém a conexão com o relógio com a tela desligada e mostra uma notificação fixa com o estado da conexão.</li>
+    <li><strong>Iniciar com o celular (RECEIVE_BOOT_COMPLETED):</strong> religa a conexão depois que o celular reinicia, só se ela estava ligada.</li>
+    <li><strong>Registro de funcionamento (opcional):</strong> se você ligar o log em Configurações, os pacotes trocados com o relógio são gravados na pasta do app no celular (packets.txt). Pode ser apagado em Configurações.</li>
+    <li><strong>Sem conta, anúncios ou rastreamento:</strong> não há cadastro, publicidade nem ferramentas de análise.</li>
+</ul>
+<h2>3. Compartilhamento</h2>
+<p>Não vendemos nem alugamos dados. O único envio a terceiros é o da IA pelo relógio, descrito acima: o áudio e o texto da pergunta vão diretamente do seu celular ao serviço de IA que você escolheu, com a sua chave, e só quando você usa esse recurso. O desenvolvedor não recebe esses dados. O app não mostra anúncios e não usa ferramentas de rastreamento ou análise.</p>
+<h2>4. Guarda e exclusão</h2>
+<p>Os dados de saúde, as configurações e as chaves ficam somente no seu aparelho enquanto o app estiver instalado (o que foi enviado ao serviço de IA segue a política de retenção desse provedor). Para apagar tudo, use a opção do próprio app (se houver) ou desinstale o app; também é possível limpar os dados em Configurações do Android → Apps.</p>
+<h2>5. Crianças</h2>
+<p>O app não é direcionado a crianças menores de 13 anos e não coleta dados de forma intencional desse público.</p>
+<h2>6. Seus direitos</h2>
+<p>Você pode pedir informações sobre seus dados ou tirar dúvidas pelo e-mail de contato. Como não guardamos dados fora do seu aparelho, normalmente não há nada armazenado por nós.</p>
+<h2>7. Mudanças</h2>
+<p>Se esta política mudar, a nova versão será publicada nesta página com a data atualizada.</p>
+</main></body></html>
